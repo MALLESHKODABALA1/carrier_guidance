@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+
+{% block title %}Skill Gap Analysis - Career Guidance System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Skill Gap Analysis
+                </h2>
+                <a href="{% url 'guidance:home' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-home me-2"></i> Back to Home
+                </a>
+            </div>
+            
+            <!-- Filter Section -->
+            <div class="card career-card mb-4">
+                <div class="card-header">
+                    <h4 class="text-warning">
+                        <i class="fas fa-filter me-2"></i>
+                        Filter Your Analysis
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-info">Career</label>
+                            <select name="career" class="form-select">
+                                <option value="">All Careers</option>
+                                {% for career in careers %}
+                                    <option value="{{ career.id }}" {% if career.id|stringformat:"s" == selected_career %}selected{% endif %}>
+                                        {{ career.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-info">Priority</label>
+                            <select name="priority" class="form-select">
+                                <option value="">All Priorities</option>
+                                <option value="HIGH">High Priority</option>
+                                <option value="MEDIUM">Medium Priority</option>
+                                <option value="LOW">Low Priority</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i> Apply Filters
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Skill Gaps -->
+            {% if skill_gaps %}
+                <div class="row">
+                    {% for gap in skill_gaps %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card career-card">
+                                <div class="card-header">
+                                    <h5 class="text-primary">
+                                        {{ gap.career.name }}
+                                    </h5>
+                                    <span class="badge priority-badge priority-{{ gap.priority|lower }}">
+                                        {{ gap.priority }}
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <h6 class="text-danger">
+                                            <i class="fas fa-exclamation-triangle me-2"></i>
+                                            Missing Skills:
+                                        </h6>
+                                        <div class="skill-gap-list">
+                                            {% for skill in gap.missing_skills %}
+                                                <div class="skill-gap-item">
+                                                    <span class="skill-name">{{ skill }}</span>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <h6 class="text-success">
+                                            <i class="fas fa-graduation-cap me-2"></i>
+                                            Recommended Learning:
+                                        </h6>
+                                        <div class="learning-recommendations">
+                                            {% for course in gap.recommended_courses %}
+                                                <div class="course-item">
+                                                    <i class="fas fa-book me-2"></i>
+                                                    {{ course }}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                        <div class="mt-3">
+                                            <strong class="text-info">
+                                                <i class="fas fa-clock me-2"></i>
+                                                Estimated Learning Time: {{ gap.estimated_learning_time }}
+                                            </strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No Skill Gaps Found</h4>
+                    <p class="text-muted">Complete your profile and get career recommendations to see your personalized skill gap analysis.</p>
+                    <a href="{% url 'guidance:input_form' %}" class="btn btn-primary">
+                        <i class="fas fa-edit me-2"></i> Update Profile
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #2d3748 100%);
+        color: #e2e8f0;
+    }
+    
+    .career-card {
+        background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        color: #e2e8f0;
+        transition: all 0.3s ease;
+    }
+    
+    .career-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    
+    .skill-gap-item {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        margin: 5px 0;
+        background: linear-gradient(135deg, #4a5568 0%, #718096 100%);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .skill-gap-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+    
+    .skill-name {
+        font-weight: 600;
+        color: #e2e8f0;
+    }
+    
+    .priority-badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+    }
+    
+    .priority-high {
+        background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+    }
+    
+    .priority-medium {
+        background: linear-gradient(135deg, #feca57 0%, #ff9ff3 100%);
+    }
+    
+    .priority-low {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .learning-recommendations {
+        margin: 15px 0;
+    }
+    
+    .course-item {
+        background: linear-gradient(135deg, #4a5568 0%, #718096 100%);
+        padding: 10px;
+        margin: 5px 0;
+        border-radius: 8px;
+        border-left: 3px solid #00b09b;
+        transition: all 0.3s ease;
+    }
+    
+    .course-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 8px rgba(0, 176, 155, 0.3);
+    }
+    
+    .form-select {
+        background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+        color: #e2e8f0;
+        border-color: #4a5568;
+    }
+    
+    .form-select:focus {
+        background: linear-gradient(135deg, #4a5568 0%, #718096 100%);
+        color: #e2e8f0;
+        border-color: #667eea;
+        box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+    }
+    
+    h2, h4, h5, h6 {
+        color: #e2e8f0 !important;
+    }
+    
+    .text-primary {
+        color: #667eea !important;
+    }
+    
+    .text-success {
+        color: #00b09b !important;
+    }
+    
+    .text-danger {
+        color: #ff6b6b !important;
+    }
+    
+    .text-warning {
+        color: #feca57 !important;
+    }
+    
+    .text-info {
+        color: #4facfe !important;
+    }
+    
+    .text-muted {
+        color: #a0aec0 !important;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate skill gap cards on scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.career-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'all 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+
+{% endblock %}

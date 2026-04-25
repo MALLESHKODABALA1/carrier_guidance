@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+
+{% block title %}Alumni Success Stories - Career Guidance System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary">
+                    <i class="fas fa-trophy me-2"></i>
+                    Alumni Success Stories
+                </h2>
+                <a href="{% url 'guidance:home' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-home me-2"></i> Back to Home
+                </a>
+            </div>
+            
+            <!-- Filter Section -->
+            <div class="card career-card mb-4">
+                <div class="card-header">
+                    <h4 class="text-success">
+                        <i class="fas fa-filter me-2"></i>
+                        Filter Stories
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-info">Career</label>
+                            <select name="career" class="form-select">
+                                <option value="">All Careers</option>
+                                {% for career in careers %}
+                                    <option value="{{ career.id }}" {% if career.id|stringformat:"s" == selected_career %}selected{% endif %}>
+                                        {{ career.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-info">College</label>
+                            <select name="college" class="form-select">
+                                <option value="">All Colleges</option>
+                                <option value="1">Christ University</option>
+                                <option value="2">RV College of Engineering</option>
+                                <option value="3">NITK Surathkal</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-info">Featured</label>
+                            <select name="featured" class="form-select">
+                                <option value="">All Stories</option>
+                                <option value="true">Featured Only</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i> Apply Filters
+                            </button>
+                            <a href="{% url 'guidance:alumni_stories' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-redo me-2"></i> Clear Filters
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Featured Alumni -->
+            {% if alumni_stories %}
+                <div class="row">
+                    {% for alumni in alumni_stories %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card career-card alumni-card">
+                                <div class="card-header">
+                                    <div class="alumni-header">
+                                        {% if alumni.photo %}
+                                            <img src="{{ alumni.photo }}" alt="{{ alumni.name }}" class="alumni-photo">
+                                        {% else %}
+                                            <div class="alumni-placeholder">
+                                                <i class="fas fa-user-circle fa-3x"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="alumni-info">
+                                            <h5 class="text-primary">{{ alumni.name }}</h5>
+                                            <p class="text-muted mb-1">{{ alumni.current_position }}</p>
+                                            <p class="text-muted">{{ alumni.company }}</p>
+                                            {% if alumni.is_featured %}
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-star me-1"></i>Featured
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="alumni-story">
+                                        <p>{{ alumni.success_story|truncatewords:40 }}</p>
+                                        <div class="alumni-stats">
+                                            <span class="badge bg-success salary-badge">{{ alumni.salary_range }}</span>
+                                            <span class="badge bg-info ms-1">Class of {{ alumni.graduation_year }}</span>
+                                            {% if alumni.college %}
+                                                <span class="badge bg-warning ms-1">{{ alumni.college.name|truncatewords:2 }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="alumni-actions">
+                                        {% if alumni.linkedin_profile %}
+                                            <a href="{{ alumni.linkedin_profile }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                                <i class="fab fa-linkedin me-1"></i> LinkedIn
+                                            </a>
+                                        {% endif %}
+                                        <button class="btn btn-outline-success btn-sm save-alumni" data-id="{{ alumni.id }}">
+                                            <i class="fas fa-bookmark me-1"></i> Save Story
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-trophy fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted">No Alumni Stories Found</h4>
+                    <p class="text-muted">Alumni success stories are being added. Please check back later for inspiring career journeys.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #2d3748 100%);
+        color: #e2e8f0;
+    }
+    
+    .career-card {
+        background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        color: #e2e8f0;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .career-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    
+    .alumni-card {
+        border-left: 5px solid;
+        border-image: linear-gradient(135deg, #00b09b 0%, #96c93d 100%) 1;
+    }
+    
+    .alumni-card:hover {
+        border-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) 1;
+    }
+    
+    .alumni-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .alumni-photo {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 15px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+    
+    .alumni-placeholder {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        margin-right: 15px;
+        box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+    }
+    
+    .alumni-info {
+        flex: 1;
+    }
+    
+    .alumni-story {
+        margin-bottom: 15px;
+    }
+    
+    .alumni-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 15px 0;
+    }
+    
+    .salary-badge {
+        font-size: 0.9rem;
+        font-weight: bold;
+        padding: 6px 12px;
+        border-radius: 15px;
+        box-shadow: 0 3px 10px rgba(0, 176, 155, 0.3);
+    }
+    
+    .alumni-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .form-select {
+        background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+        color: #e2e8f0;
+        border-color: #4a5568;
+    }
+    
+    .form-select:focus {
+        background: linear-gradient(135deg, #4a5568 0%, #718096 100%);
+        color: #e2e8f0;
+        border-color: #667eea;
+        box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+    }
+    
+    .form-label {
+        color: #e2e8f0;
+        font-weight: 600;
+    }
+    
+    h2, h4, h5, p {
+        color: #e2e8f0 !important;
+    }
+    
+    .text-primary {
+        color: #667eea !important;
+    }
+    
+    .text-success {
+        color: #00b09b !important;
+    }
+    
+    .text-warning {
+        color: #feca57 !important;
+    }
+    
+    .text-info {
+        color: #4facfe !important;
+    }
+    
+    .text-muted {
+        color: #a0aec0 !important;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Save alumni story functionality
+    document.querySelectorAll('.save-alumni').forEach(button => {
+        button.addEventListener('click', function() {
+            const alumniId = this.dataset.id;
+            
+            if (this.classList.contains('saved')) {
+                this.classList.remove('saved');
+                this.innerHTML = '<i class="fas fa-bookmark me-1"></i> Save Story';
+                this.classList.remove('btn-success');
+                this.classList.add('btn-outline-success');
+            } else {
+                this.classList.add('saved');
+                this.innerHTML = '<i class="fas fa-check me-1"></i> Saved';
+                this.classList.remove('btn-outline-success');
+                this.classList.add('btn-success');
+            }
+        });
+    });
+    
+    // Animate alumni cards on scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.alumni-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'all 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+
+{% endblock %}

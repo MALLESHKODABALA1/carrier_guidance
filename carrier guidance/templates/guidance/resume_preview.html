@@ -1,0 +1,495 @@
+{% extends 'base.html' %}
+
+{% block title %}Resume Preview - {{ resume.full_name }}{% endblock %}
+
+{% block content %}
+<style>
+    /* One-Page Resume Styles */
+    .resume-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        font-family: 'Calibri', 'Arial', sans-serif;
+        font-size: 11px;
+        line-height: 1.3;
+        color: #333;
+        min-height: 100vh;
+        page-break-after: always;
+        page-break-inside: avoid;
+    }
+    
+    /* Ensure single page format */
+    @page {
+        size: A4;
+        margin: 0.5in;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    
+    body {
+        background: #f8f9fa;
+    }
+    
+    .resume-header {
+        border-bottom: 3px solid #2c3e50;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .resume-name {
+        font-size: 24px;
+        font-weight: bold;
+        color: #2c3e50;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        line-height: 1.1;
+    }
+    
+    .resume-objective {
+        font-style: italic;
+        color: #555;
+        margin: 8px 0;
+        font-size: 11px;
+        line-height: 1.2;
+    }
+    
+    .contact-info {
+        text-align: right;
+        font-size: 9px;
+        margin-bottom: 8px;
+        line-height: 1.1;
+    }
+    
+    .contact-info p {
+        margin: 3px 0;
+    }
+    
+    .social-links a {
+        color: #2c3e50;
+        text-decoration: none;
+        margin: 0 5px;
+    }
+    
+    .section-title {
+        font-size: 13px;
+        font-weight: bold;
+        color: #2c3e50;
+        text-transform: uppercase;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 3px;
+        margin: 15px 0 8px 0;
+        letter-spacing: 1px;
+    }
+    
+    .education-item, .experience-item, .project-item {
+        margin-bottom: 10px;
+    }
+    
+    .item-title {
+        font-weight: bold;
+        font-size: 12px;
+        color: #2c3e50;
+    }
+    
+    .item-subtitle {
+        font-style: italic;
+        color: #555;
+        font-size: 11px;
+    }
+    
+    .item-date {
+        color: #7f8c8d;
+        font-size: 10px;
+        float: right;
+    }
+    
+    .skills-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    
+    .skill-category {
+        margin-bottom: 6px;
+    }
+    
+    .skill-category strong {
+        display: block;
+        font-size: 11px;
+        color: #2c3e50;
+        margin-bottom: 3px;
+    }
+    
+    .skill-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+    }
+    
+    .skill-tag {
+        background: #ecf0f1;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 9px;
+        color: #2c3e50;
+    }
+    
+    .additional-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 15px;
+    }
+    
+    .info-section h6 {
+        font-size: 11px;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .info-section ul {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .info-section li {
+        font-size: 10px;
+        margin-bottom: 2px;
+        padding-left: 15px;
+        position: relative;
+    }
+    
+    .info-section li:before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        color: #3498db;
+    }
+    
+    /* Print Styles - Ensuring Single Page */
+    @media print {
+        body { 
+            margin: 0; 
+            background: white; 
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .resume-container { 
+            box-shadow: none; 
+            padding: 20px; 
+            margin: 0;
+            max-width: 100%;
+            page-break-after: avoid;
+            page-break-inside: avoid;
+        }
+        .no-print { display: none !important; }
+        
+        /* Prevent page breaks within sections */
+        .resume-header,
+        .education-item,
+        .experience-item,
+        .project-item,
+        .skills-grid,
+        .additional-info {
+            page-break-inside: avoid;
+            page-break-after: avoid;
+        }
+        
+        /* Ensure everything fits on one page */
+        .section-title {
+            page-break-after: avoid;
+            page-break-inside: avoid;
+        }
+        
+        /* Compact spacing for print */
+        .education-item,
+        .experience-item,
+        .project-item {
+            margin-bottom: 8px !important;
+        }
+        
+        .skills-grid {
+            gap: 10px !important;
+        }
+        
+        .additional-info {
+            gap: 15px !important;
+            margin-top: 10px !important;
+        }
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+                <h2 class="text-primary">
+                    <i class="fas fa-file-alt me-2"></i>
+                    Resume Preview
+                </h2>
+                <div>
+                    <button onclick="window.print()" class="btn btn-primary me-2">
+                        <i class="fas fa-print me-2"></i> Print Resume
+                    </button>
+                    <button onclick="downloadPDF()" class="btn btn-success me-2">
+                        <i class="fas fa-download me-2"></i> Download PDF
+                    </button>
+                    <a href="{% url 'guidance:resume_builder' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-edit me-2"></i> Edit Resume
+                    </a>
+                </div>
+            </div>
+            
+            <!-- One-Page Resume Content -->
+            <div class="resume-container" id="resumeContent">
+                <!-- Header Section -->
+                <div class="resume-header">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h1 class="resume-name">{{ resume.full_name }}</h1>
+                            {% if resume.objective %}
+                                <p class="resume-objective">{{ resume.objective }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <div class="contact-info">
+                                <p><i class="fas fa-envelope me-2"></i> {{ resume.email }}</p>
+                                {% if resume.phone %}
+                                    <p><i class="fas fa-phone me-2"></i> {{ resume.phone }}</p>
+                                {% endif %}
+                                {% if resume.address %}
+                                    <p><i class="fas fa-map-marker-alt me-2"></i> {{ resume.address }}</p>
+                                {% endif %}
+                                {% if resume.linkedin or resume.github or resume.portfolio %}
+                                    <div class="social-links">
+                                        {% if resume.linkedin %}
+                                            <a href="{{ resume.linkedin }}" target="_blank" title="LinkedIn">
+                                                <i class="fab fa-linkedin"></i>
+                                            </a>
+                                        {% endif %}
+                                        {% if resume.github %}
+                                            <a href="{{ resume.github }}" target="_blank" title="GitHub">
+                                                <i class="fab fa-github"></i>
+                                        </a>
+                                    {% endif %}
+                                    {% if resume.portfolio %}
+                                        <a href="{{ resume.portfolio }}" target="_blank" class="me-2">
+                                            <i class="fas fa-globe"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Education Section -->
+                {% if resume.education %}
+                    <div class="section-title">
+                        <i class="fas fa-graduation-cap me-2"></i>
+                        Education
+                    </div>
+                    {% for edu in resume.education %}
+                        <div class="education-item">
+                            <div class="item-title">{{ edu.degree }} - {{ edu.field }}</div>
+                            <div class="item-subtitle">{{ edu.institution }}</div>
+                            <div class="item-date">{{ edu.start }} - {{ edu.end }}</div>
+                            {% if edu.grade %}
+                                <div class="item-details">Grade: {{ edu.grade }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Experience Section -->
+                {% if resume.experience %}
+                    <div class="section-title">
+                        <i class="fas fa-briefcase me-2"></i>
+                        Work Experience
+                    </div>
+                    {% for exp in resume.experience %}
+                        <div class="experience-item">
+                            <div class="item-title">{{ exp.position }}</div>
+                            <div class="item-subtitle">{{ exp.company }}{% if exp.location %}, {{ exp.location }}{% endif %}</div>
+                            <div class="item-date">{{ exp.start }} - {{ exp.end }}</div>
+                            {% if exp.description %}
+                                <div class="item-details">{{ exp.description|linebreaks }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Skills Section -->
+                {% if resume.skills %}
+                    <div class="section-title">
+                        <i class="fas fa-tools me-2"></i>
+                        Skills
+                    </div>
+                    <div class="skills-grid">
+                        {% for category, skill_list in resume.skills.items %}
+                            <div class="skill-category">
+                                <strong>{{ category }}</strong>
+                                <div class="skill-tags">
+                                    {% for skill in skill_list %}
+                                        <span class="skill-tag">{{ skill }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <!-- Projects Section -->
+                {% if resume.projects %}
+                    <div class="section-title">
+                        <i class="fas fa-project-diagram me-2"></i>
+                        Projects
+                    </div>
+                    {% for project in resume.projects %}
+                        <div class="project-item">
+                            <div class="item-title">{{ project.name }}</div>
+                            <div class="item-subtitle">{{ project.tech }}</div>
+                            <div class="item-details">{{ project.description|linebreaks }}</div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Additional Information -->
+                <div class="additional-info">
+                    {% if resume.certifications %}
+                        <div class="info-section">
+                            <h6><i class="fas fa-certificate me-1"></i> Certifications</h6>
+                            <ul>
+                                {% for cert in resume.certifications %}
+                                    <li>{{ cert }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                    
+                    {% if resume.languages %}
+                        <div class="info-section">
+                            <h6><i class="fas fa-language me-1"></i> Languages</h6>
+                            <ul>
+                                {% for lang in resume.languages %}
+                                    <li>{{ lang }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                    
+                    {% if resume.achievements %}
+                        <div class="info-section">
+                            <h6><i class="fas fa-trophy me-1"></i> Achievements</h6>
+                            <ul>
+                                {% for achievement in resume.achievements %}
+                                    <li>{{ achievement }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                    
+                    {% if resume.hobbies %}
+                        <div class="info-section">
+                            <h6><i class="fas fa-heart me-1"></i> Hobbies</h6>
+                            <ul>
+                                {% for hobby in resume.hobbies %}
+                                    <li>{{ hobby }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadPDF() {
+    // Optimize for single-page PDF download
+    const resumeContent = document.getElementById('resumeContent');
+    
+    // Create a temporary print-friendly version
+    const originalContent = document.body.innerHTML;
+    const printStyles = '<style>' +
+            '@page { ' +
+                'size: A4; ' +
+                'margin: 0.3in; ' +
+                '-webkit-print-color-adjust: exact; ' +
+                'print-color-adjust: exact; ' +
+            '} ' +
+            'body { ' +
+                'margin: 0; ' +
+                'background: white; ' +
+                'font-family: \"Calibri\", Arial, sans-serif; ' +
+                'font-size: 11px; ' +
+                'line-height: 1.3; ' +
+            '} ' +
+            '.resume-container { ' +
+                'box-shadow: none; ' +
+                'padding: 20px; ' +
+                'margin: 0; ' +
+                'max-width: 100%; ' +
+                'page-break-after: avoid; ' +
+                'page-break-inside: avoid; ' +
+            '} ' +
+        '<\/style>';
+    
+    // Create printable content
+    document.body.innerHTML = printStyles + resumeContent.outerHTML;
+    
+    // Trigger print dialog with optimized settings
+    setTimeout(() => {
+        window.print();
+        // Restore original content after print dialog closes
+        setTimeout(() => {
+            document.body.innerHTML = originalContent;
+            // Re-attach event listeners
+            location.reload();
+        }, 1000);
+    }, 100);
+}
+
+// Auto-fit content to single page
+window.addEventListener('load', function() {
+    const resumeContainer = document.querySelector('.resume-container');
+    if (resumeContainer) {
+        // Check if content fits in one page
+        const contentHeight = resumeContainer.scrollHeight;
+        const pageHeight = window.innerHeight * 0.8; // Approximate printable area
+        
+        if (contentHeight > pageHeight) {
+            // Add a warning if content is too long
+            const warning = document.createElement('div');
+            warning.className = 'alert alert-warning alert-dismissible fade show no-print mt-3';
+            warning.innerHTML = '<i class="fas fa-exclamation-triangle me-2"><\/i>' +
+                '<strong>Note:<\/strong> Your resume is quite long. When printing, choose "Fit to Page" or "Scale to Fit" for best results.' +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert"><\/button>';
+            document.querySelector('.container').insertBefore(warning, document.querySelector('.resume-container').parentNode);
+        }
+    }
+});
+
+// Auto-save functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Show success message if resume was just saved
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('saved') === 'true') {
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-success alert-dismissible fade show no-print';
+        alert.innerHTML = '<i class="fas fa-check-circle me-2"><\/i>' +
+            'Resume saved successfully!' +
+            '<button type="button" class="btn-close" data-bs-dismiss="alert"><\/button>';
+        document.querySelector('.container').prepend(alert);
+    }
+});
+</script>
+
+{% endblock %}

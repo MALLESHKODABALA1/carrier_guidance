@@ -1,0 +1,765 @@
+{% extends 'base.html' %}
+
+{% block title %}Professional Resume Builder - Career Guidance System{% endblock %}
+
+{% block content %}
+<!-- Professional Header with Animated Background -->
+<div class="container-fluid p-0 mb-4">
+    <div class="hero-section text-white text-center py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); position: relative; overflow: hidden;">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8 mx-auto">
+                    <h1 class="display-4 fw-bold mb-3 animate__animated animate__fadeInDown">
+                        <i class="fas fa-file-alt me-3"></i>Professional Resume Builder
+                    </h1>
+                    <p class="lead mb-4 animate__animated animate__fadeInUp">
+                        Create a stunning, professional resume that stands out from the crowd
+                    </p>
+                    <div class="d-flex justify-content-center gap-3 animate__animated animate__fadeInUp animate__delay-1s">
+                        <div class="badge bg-white text-primary p-3 rounded-pill">
+                            <i class="fas fa-palette me-2"></i>Professional Design
+                        </div>
+                        <div class="badge bg-white text-primary p-3 rounded-pill">
+                            <i class="fas fa-magic me-2"></i>Dynamic Builder
+                        </div>
+                        <div class="badge bg-white text-primary p-3 rounded-pill">
+                            <i class="fas fa-download me-2"></i>Instant Download
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Animated background elements -->
+        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1440 320\"><path fill=\"%23ffffff\" fill-opacity=\"0.1\" d=\"M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,138.7C960,139,1056,117,1152,96C1248,75,1344,53,1392,42.7L1440,32L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z\"></path></svg>') no-repeat bottom; background-size: cover;"></div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Enhanced Progress Indicator -->
+    <div class="card border-0 shadow-lg mb-4" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h5 class="text-white mb-3">
+                        <i class="fas fa-chart-line me-2"></i>Resume Completion Progress
+                    </h5>
+                    <div class="progress" style="height: 30px; background: rgba(255,255,255,0.3);">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-white text-dark" 
+                             role="progressbar" style="width: 0%" id="progressBar">
+                            <span id="progressText" class="fw-bold">0% Complete</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="text-white">
+                        <i class="fas fa-clock mb-2" style="font-size: 2rem;"></i>
+                        <p class="mb-0">Estimated time: 5-10 minutes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+            
+            <!-- Resume Form -->
+            <form method="POST" action="{% url 'guidance:resume_builder' %}" id="resumeForm">
+                {% csrf_token %}
+                
+                <!-- Personal Information Section -->
+                <div class="card border-0 shadow-lg mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="card-header border-0 bg-transparent">
+                        <div class="d-flex align-items-center">
+                            <div class="icon-box bg-white text-primary rounded-circle p-3 me-3">
+                                <i class="fas fa-user" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-white mb-0">Personal Information</h4>
+                                <small class="text-white-50">Let us know who you are</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-white fw-bold">
+                                    <i class="fas fa-user-circle me-2"></i>Full Name *
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white text-primary">
+                                        <i class="fas fa-user"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-0" name="full_name" required 
+                                           placeholder="John Doe" value="{% if resume %}{{ resume.full_name }}{% endif %}"
+                                           style="background: rgba(255,255,255,0.9);">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-white fw-bold">
+                                    <i class="fas fa-envelope me-2"></i>Email Address *
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white text-primary">
+                                        <i class="fas fa-envelope"></i>
+                                    </span>
+                                    <input type="email" class="form-control border-0" name="email" required 
+                                           placeholder="john@example.com" value="{% if resume %}{{ resume.email }}{% endif %}"
+                                           style="background: rgba(255,255,255,0.9);">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-white fw-bold">
+                                    <i class="fas fa-phone me-2"></i>Phone Number
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white text-primary">
+                                        <i class="fas fa-phone"></i>
+                                    </span>
+                                    <input type="tel" class="form-control border-0" name="phone" 
+                                           placeholder="+91 98765 43210" value="{% if resume %}{{ resume.phone }}{% endif %}"
+                                           style="background: rgba(255,255,255,0.9);">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-white fw-bold">
+                                    <i class="fas fa-map-marker-alt me-2"></i>Address
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white text-primary">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </span>
+                                    <textarea class="form-control border-0" name="address" rows="2" 
+                                              placeholder="123 Main St, City, State 12345"
+                                              style="background: rgba(255,255,255,0.9);">{% if resume %}{{ resume.address }}{% endif %}</textarea>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-white fw-bold">
+                                    <i class="fab fa-linkedin me-2"></i>LinkedIn Profile
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white text-primary">
+                                        <i class="fab fa-linkedin"></i>
+                                    </span>
+                                    <input type="url" class="form-control border-0" name="linkedin" 
+                                           placeholder="https://linkedin.com/in/johndoe" value="{% if resume %}{{ resume.linkedin }}{% endif %}"
+                                           style="background: rgba(255,255,255,0.9);">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-white fw-bold">
+                                    <i class="fab fa-github me-2"></i>GitHub Profile
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white text-primary">
+                                        <i class="fab fa-github"></i>
+                                    </span>
+                                    <input type="url" class="form-control border-0" name="github" 
+                                           placeholder="https://github.com/johndoe" value="{% if resume %}{{ resume.github }}{% endif %}"
+                                           style="background: rgba(255,255,255,0.9);">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-white fw-bold">
+                                    <i class="fas fa-globe me-2"></i>Portfolio Website
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white text-primary">
+                                        <i class="fas fa-globe"></i>
+                                    </span>
+                                    <input type="url" class="form-control border-0" name="portfolio" 
+                                           placeholder="https://johndoe.com" value="{% if resume %}{{ resume.portfolio }}{% endif %}"
+                                           style="background: rgba(255,255,255,0.9);">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Career Objective Section -->
+                <div class="card border-0 shadow-lg mb-4" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="card-header border-0 bg-transparent">
+                        <div class="d-flex align-items-center">
+                            <div class="icon-box bg-white text-danger rounded-circle p-3 me-3">
+                                <i class="fas fa-bullseye" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-white mb-0">Career Objective</h4>
+                                <small class="text-white-50">Your professional summary and goals</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="form-group">
+                            <label class="form-label text-white fw-bold">
+                                <i class="fas fa-pen me-2"></i>Professional Summary
+                            </label>
+                            <div class="position-relative">
+                                <textarea class="form-control border-0 p-3" name="objective" rows="4" 
+                                          placeholder="Write a compelling career objective that showcases your professional goals and what you bring to the table..."
+                                          style="background: rgba(255,255,255,0.9); resize: none;">{% if resume %}{{ resume.objective }}{% endif %}</textarea>
+                                <div class="position-absolute top-0 end-0 p-2">
+                                    <span class="badge bg-white text-danger rounded-pill">
+                                        <i class="fas fa-lightbulb me-1"></i>Pro Tip
+                                    </span>
+                                </div>
+                            </div>
+                            <small class="text-white-50 mt-2 d-block">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Keep it concise (2-3 sentences) and impactful
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Education Section -->
+                <div class="card border-0 shadow-lg mb-4" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                    <div class="card-header border-0 bg-transparent">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-box bg-white text-warning rounded-circle p-3 me-3">
+                                    <i class="fas fa-graduation-cap" style="font-size: 1.5rem;"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white mb-0">Education</h4>
+                                    <small class="text-white-50">Your academic journey</small>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-light btn-sm rounded-pill px-3" onclick="addEducation()">
+                                <i class="fas fa-plus-circle me-2"></i>Add Education
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-4" id="educationContainer">
+                        <div class="education-item mb-4 p-3 rounded-3" style="background: rgba(255,255,255,0.9);">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="text-primary mb-0">
+                                    <i class="fas fa-school me-2"></i>Educational Background
+                                </h6>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-circle" onclick="removeItem(this)" style="display: none;">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label text-dark fw-bold">
+                                        <i class="fas fa-university me-2"></i>Institution Name
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white text-warning">
+                                            <i class="fas fa-university"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-0" name="education_institution[]" 
+                                               placeholder="e.g., MIT, Stanford University" style="background: rgba(255,255,255,0.8);">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-dark fw-bold">
+                                        <i class="fas fa-certificate me-2"></i>Degree/Certification
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white text-warning">
+                                            <i class="fas fa-certificate"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-0" name="education_degree[]" 
+                                               placeholder="e.g., Bachelor of Computer Science" style="background: rgba(255,255,255,0.8);">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label text-dark fw-bold">
+                                        <i class="fas fa-book me-2"></i>Field of Study
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white text-warning">
+                                            <i class="fas fa-book"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-0" name="education_field[]" 
+                                               placeholder="e.g., Computer Science" style="background: rgba(255,255,255,0.8);">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label text-dark fw-bold">
+                                        <i class="fas fa-calendar-alt me-2"></i>Start Year
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white text-warning">
+                                            <i class="fas fa-calendar-alt"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-0" name="education_start[]" 
+                                               placeholder="e.g., 2020" style="background: rgba(255,255,255,0.8);">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label text-dark fw-bold">
+                                        <i class="fas fa-calendar-check me-2"></i>End Year
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white text-warning">
+                                            <i class="fas fa-calendar-check"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-0" name="education_end[]" 
+                                               placeholder="e.g., 2024" style="background: rgba(255,255,255,0.8);">
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label text-dark fw-bold">
+                                        <i class="fas fa-award me-2"></i>Grade/CGPA
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white text-warning">
+                                            <i class="fas fa-award"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-0" name="education_grade[]" 
+                                               placeholder="e.g., 8.5 CGPA, 85%, First Class" style="background: rgba(255,255,255,0.8);">
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Skills Section -->
+                <div class="card border-0 shadow-lg mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="card-header border-0 bg-transparent">
+                        <div class="d-flex align-items-center">
+                            <div class="icon-box bg-white text-primary rounded-circle p-3 me-3">
+                                <i class="fas fa-tools" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-white mb-0">Skills & Expertise</h4>
+                                <small class="text-white-50">Showcase your technical and soft skills</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-white fw-bold">
+                                    <i class="fas fa-code me-2"></i>Technical Skills
+                                </label>
+                                <div class="position-relative">
+                                    <textarea class="form-control border-0 p-3" name="technical_skills" rows="4" 
+                                              placeholder="Python, Java, JavaScript, React, Node.js, SQL, Git, Docker, AWS..."
+                                              style="background: rgba(255,255,255,0.9); resize: none;">{% if resume and resume.skills and resume.skills.Technical %}{{ resume.skills.Technical|join:", " }}{% endif %}</textarea>
+                                    <div class="position-absolute top-0 end-0 p-2">
+                                        <span class="badge bg-white text-primary rounded-pill">
+                                            <i class="fas fa-laptop-code me-1"></i>Tech Stack
+                                        </span>
+                                    </div>
+                                </div>
+                                <small class="text-white-50 mt-2 d-block">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    List programming languages, frameworks, tools, and technologies
+                                </small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-white fw-bold">
+                                    <i class="fas fa-users me-2"></i>Soft Skills
+                                </label>
+                                <div class="position-relative">
+                                    <textarea class="form-control border-0 p-3" name="soft_skills" rows="4" 
+                                              placeholder="Communication, Leadership, Problem-solving, Teamwork, Time Management..."
+                                              style="background: rgba(255,255,255,0.9); resize: none;">{% if resume and resume.skills and resume.skills.Soft_Skills %}{{ resume.skills.Soft_Skills|join:", " }}{% endif %}</textarea>
+                                    <div class="position-absolute top-0 end-0 p-2">
+                                        <span class="badge bg-white text-primary rounded-pill">
+                                            <i class="fas fa-user-friends me-1"></i>Interpersonal
+                                        </span>
+                                    </div>
+                                </div>
+                                <small class="text-white-50 mt-2 d-block">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Include communication, leadership, and teamwork abilities
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Projects -->
+                <div class="card career-card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h4 class="text-success">
+                            <i class="fas fa-project-diagram me-2"></i>
+                            Projects
+                        </h4>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="addProject()">
+                            <i class="fas fa-plus me-1"></i> Add Project
+                        </button>
+                    </div>
+                    <div class="card-body" id="projectContainer">
+                        <div class="project-item mb-3">
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <input type="text" class="form-control" name="project_name[]" 
+                                           placeholder="Project Name">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <input type="text" class="form-control" name="project_tech[]" 
+                                           placeholder="Technologies Used">
+                                </div>
+                                <div class="col-md-12 mb-2">
+                                    <textarea class="form-control" name="project_description[]" rows="3" 
+                                              placeholder="Project description and your role..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Additional Information -->
+                <div class="card career-card mb-4">
+                    <div class="card-header">
+                        <h4 class="text-warning">
+                            <i class="fas fa-plus-circle me-2"></i>
+                            Additional Information
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-info">Certifications</label>
+                                <textarea class="form-control" name="certifications" rows="3" 
+                                          placeholder="AWS Certified Developer, Google Cloud Professional...">{% if resume and resume.certifications %}{{ resume.certifications|join:"\n" }}{% endif %}</textarea>
+                                <small class="text-muted">Separate certifications with new lines</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-info">Languages</label>
+                                <textarea class="form-control" name="languages" rows="3" 
+                                          placeholder="English (Fluent), Hindi (Native), Spanish (Basic)...">{% if resume and resume.languages %}{{ resume.languages|join:"\n" }}{% endif %}</textarea>
+                                <small class="text-muted">Separate languages with new lines</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-info">Achievements & Awards</label>
+                                <textarea class="form-control" name="achievements" rows="3" 
+                                          placeholder="Best Project Award, Dean's List, Hackathon Winner...">{% if resume and resume.achievements %}{{ resume.achievements|join:"\n" }}{% endif %}</textarea>
+                                <small class="text-muted">Separate achievements with new lines</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-info">Hobbies & Interests</label>
+                                <textarea class="form-control" name="hobbies" rows="3" 
+                                          placeholder="Reading, Photography, Coding, Sports...">{% if resume and resume.hobbies %}{{ resume.hobbies|join:", " }}{% endif %}</textarea>
+                                <small class="text-muted">Separate hobbies with commas</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Professional Action Buttons -->
+                <div class="card border-0 shadow-lg mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="card-body p-4">
+                        <div class="text-center">
+                            <h5 class="text-white mb-4">
+                                <i class="fas fa-rocket me-2"></i>Ready to Build Your Professional Resume?
+                            </h5>
+                            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                                <button type="submit" class="btn btn-light btn-lg px-4 py-3 rounded-pill shadow-lg hover-lift">
+                                    <i class="fas fa-eye me-2"></i>
+                                    <span class="fw-bold">Preview Resume</span>
+                                </button>
+                                <button type="button" class="btn btn-success btn-lg px-4 py-3 rounded-pill shadow-lg hover-lift" onclick="saveResume()">
+                                    <i class="fas fa-save me-2"></i>
+                                    <span class="fw-bold">Save Resume</span>
+                                </button>
+                                <button type="button" class="btn btn-info btn-lg px-4 py-3 rounded-pill shadow-lg hover-lift" onclick="downloadResume()">
+                                    <i class="fas fa-download me-2"></i>
+                                    <span class="fw-bold">Download PDF</span>
+                                </button>
+                            </div>
+                            <div class="mt-4">
+                                <p class="text-white-50 mb-0">
+                                    <i class="fas fa-shield-alt me-2"></i>Your data is secure and private
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #2d3748 100%);
+        color: #e2e8f0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    /* Professional animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    .card {
+        animation: fadeInUp 0.6s ease-out;
+        margin-bottom: 2rem;
+    }
+    
+    .hover-lift {
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.3) !important;
+    }
+    
+    .hover-lift:hover::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+        border-radius: inherit;
+        pointer-events: none;
+    }
+    
+    /* Icon box animations */
+    .icon-box {
+        transition: all 0.3s ease;
+        animation: pulse 2s infinite;
+    }
+    
+    .icon-box:hover {
+        transform: scale(1.1) rotate(5deg);
+    }
+    
+    /* Form control enhancements */
+    .form-control {
+        transition: all 0.3s ease;
+        border-radius: 10px;
+    }
+    
+    .form-control:focus {
+        transform: scale(1.02);
+        box-shadow: 0 0 20px rgba(102, 126, 234, 0.4) !important;
+    }
+    
+    .form-control:hover {
+        transform: scale(1.01);
+    }
+    
+    /* Input group enhancements */
+    .input-group-text {
+        transition: all 0.3s ease;
+    }
+    
+    .input-group:hover .input-group-text {
+        transform: scale(1.1);
+    }
+    
+    /* Progress bar animation */
+    .progress-bar-animated {
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        animation: shimmer 2s infinite;
+    }
+    
+    @keyframes shimmer {
+        0% { background-position: -200px 0; }
+        100% { background-position: 200px 0; }
+    }
+    
+    /* Button hover effects */
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    
+    /* Card hover effects */
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    
+    /* Badge animations */
+    .badge {
+        animation: pulse 3s infinite;
+    }
+    
+    /* Professional text colors */
+    .text-primary { color: #667eea !important; }
+    .text-success { color: #00b09b !important; }
+    .text-warning { color: #feca57 !important; }
+    .text-info { color: #4facfe !important; }
+    .text-danger { color: #f5576c !important; }
+    
+    .text-info {
+        color: #4facfe !important;
+    }
+    
+    .text-muted {
+        color: #a0aec0 !important;
+    }
+    
+    .education-item, .experience-item, .project-item {
+        background: linear-gradient(135deg, #4a5568 0%, #718096 100%);
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        position: relative;
+    }
+    
+    .remove-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #ff6b6b;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .remove-btn:hover {
+        background: #ff5252;
+        transform: scale(1.1);
+    }
+</style>
+
+<script>
+let educationCount = 1;
+let experienceCount = 1;
+let projectCount = 1;
+
+function updateProgress() {
+    const form = document.getElementById('resumeForm');
+    const inputs = form.querySelectorAll('input[required], textarea');
+    let filled = 0;
+    
+    inputs.forEach(input => {
+        if (input.value.trim() !== '') {
+            filled++;
+        }
+    });
+    
+    const progress = Math.round((filled / inputs.length) * 100);
+    document.getElementById('progressBar').style.width = progress + '%';
+    document.getElementById('progressText').textContent = progress + '% Complete';
+}
+
+function addEducation() {
+    educationCount++;
+    const container = document.getElementById('educationContainer');
+    const newEducation = document.createElement('div');
+    newEducation.className = 'education-item mb-3';
+    newEducation.innerHTML = `
+        <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <input type="text" class="form-control" name="education_institution[]" placeholder="Institution Name">
+            </div>
+            <div class="col-md-6 mb-2">
+                <input type="text" class="form-control" name="education_degree[]" placeholder="Degree/Certification">
+            </div>
+            <div class="col-md-4 mb-2">
+                <input type="text" class="form-control" name="education_field[]" placeholder="Field of Study">
+            </div>
+            <div class="col-md-4 mb-2">
+                <input type="text" class="form-control" name="education_start[]" placeholder="Start Year">
+            </div>
+            <div class="col-md-4 mb-2">
+                <input type="text" class="form-control" name="education_end[]" placeholder="End Year">
+            </div>
+            <div class="col-md-12 mb-2">
+                <input type="text" class="form-control" name="education_grade[]" placeholder="Grade/CGPA">
+            </div>
+        </div>
+    `;
+    container.appendChild(newEducation);
+}
+
+function addExperience() {
+    experienceCount++;
+    const container = document.getElementById('experienceContainer');
+    const newExperience = document.createElement('div');
+    newExperience.className = 'experience-item mb-3';
+    newExperience.innerHTML = `
+        <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <input type="text" class="form-control" name="exp_company[]" placeholder="Company Name">
+            </div>
+            <div class="col-md-6 mb-2">
+                <input type="text" class="form-control" name="exp_position[]" placeholder="Job Title">
+            </div>
+            <div class="col-md-4 mb-2">
+                <input type="text" class="form-control" name="exp_start[]" placeholder="Start Date">
+            </div>
+            <div class="col-md-4 mb-2">
+                <input type="text" class="form-control" name="exp_end[]" placeholder="End Date">
+            </div>
+            <div class="col-md-4 mb-2">
+                <input type="text" class="form-control" name="exp_location[]" placeholder="Location">
+            </div>
+            <div class="col-md-12 mb-2">
+                <textarea class="form-control" name="exp_description[]" rows="3" placeholder="Describe your responsibilities and achievements..."></textarea>
+            </div>
+        </div>
+    `;
+    container.appendChild(newExperience);
+}
+
+function addProject() {
+    projectCount++;
+    const container = document.getElementById('projectContainer');
+    const newProject = document.createElement('div');
+    newProject.className = 'project-item mb-3';
+    newProject.innerHTML = `
+        <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <input type="text" class="form-control" name="project_name[]" placeholder="Project Name">
+            </div>
+            <div class="col-md-6 mb-2">
+                <input type="text" class="form-control" name="project_tech[]" placeholder="Technologies Used">
+            </div>
+            <div class="col-md-12 mb-2">
+                <textarea class="form-control" name="project_description[]" rows="3" placeholder="Project description and your role..."></textarea>
+            </div>
+        </div>
+    `;
+    container.appendChild(newProject);
+}
+
+function removeItem(button) {
+    button.parentElement.remove();
+    updateProgress();
+}
+
+function saveResume() {
+    const form = document.getElementById('resumeForm');
+    // Submit the form normally instead of using AJAX
+    form.submit();
+}
+
+function downloadResume() {
+    window.print();
+}
+
+// Update progress on input change
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('resumeForm');
+    form.addEventListener('input', updateProgress);
+    form.addEventListener('change', updateProgress);
+    updateProgress();
+});
+</script>
+{% endblock %}

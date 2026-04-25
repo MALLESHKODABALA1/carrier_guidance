@@ -1,0 +1,391 @@
+{% extends 'base.html' %}
+
+{% block title %}Scholarship Finder - Career Guidance System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-primary mb-4">
+                <i class="fas fa-graduation-cap me-2"></i>
+                Scholarship Finder for Karnataka Colleges
+            </h2>
+            
+            <!-- Search and Filter Section -->
+            <div class="card career-card mb-4">
+                <div class="card-header">
+                    <h4 class="text-info">
+                        <i class="fas fa-search me-2"></i>
+                        Find Scholarships
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-warning">Education Level</label>
+                            <select name="education_level" class="form-select">
+                                <option value="">All Levels</option>
+                                <option value="BCA">BCA</option>
+                                <option value="BTECH">B.Tech</option>
+                                <option value="BE">B.E</option>
+                                <option value="UNDERGRADUATE">Undergraduate</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-warning">Location</label>
+                            <select name="location" class="form-select">
+                                <option value="">All Locations</option>
+                                <option value="Bangalore">Bangalore</option>
+                                <option value="Mangalore">Mangalore</option>
+                                <option value="Mysore">Mysore</option>
+                                <option value="Karnataka">All Karnataka</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-warning">Amount Range</label>
+                            <select name="amount" class="form-select">
+                                <option value="">All Amounts</option>
+                                <option value="0-50000">Up to ₹50,000</option>
+                                <option value="50000-100000">₹50,000 - ₹1,00,000</option>
+                                <option value="100000+">Above ₹1,00,000</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i> Search Scholarships
+                            </button>
+                            <a href="{% url 'guidance:home' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-home me-2"></i> Back to Home
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Featured Scholarships -->
+            <div class="card career-card mb-4">
+                <div class="card-header">
+                    <h4 class="text-success">
+                        <i class="fas fa-star me-2"></i>
+                        Featured Scholarships
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for scholarship in featured_scholarships %}
+                            <div class="col-md-6 mb-3">
+                                <div class="scholarship-card">
+                                    <div class="scholarship-header">
+                                        <h5 class="text-primary">{{ scholarship.name }}</h5>
+                                        <span class="badge bg-success amount-badge">{{ scholarship.amount }}</span>
+                                    </div>
+                                    <div class="scholarship-body">
+                                        <p class="text-muted">{{ scholarship.description|truncatewords:30 }}</p>
+                                        <div class="scholarship-details">
+                                            <div class="detail-item">
+                                                <i class="fas fa-university me-2 text-info"></i>
+                                                <span>{{ scholarship.provider }}</span>
+                                            </div>
+                                            <div class="detail-item">
+                                                <i class="fas fa-calendar me-2 text-warning"></i>
+                                                <span>Deadline: {{ scholarship.deadline|date:"M d, Y" }}</span>
+                                            </div>
+                                            <div class="detail-item">
+                                                <i class="fas fa-map-marker-alt me-2 text-danger"></i>
+                                                <span>{{ scholarship.location }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="scholarship-actions">
+                                            <a href="{{ scholarship.website }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-external-link-alt me-1"></i> Apply Now
+                                            </a>
+                                            <button class="btn btn-outline-success btn-sm save-scholarship" data-id="{{ scholarship.id }}">
+                                                <i class="fas fa-bookmark me-1"></i> Save
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- All Scholarships -->
+            <div class="card career-card">
+                <div class="card-header">
+                    <h4 class="text-primary">
+                        <i class="fas fa-list me-2"></i>
+                        All Available Scholarships
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if scholarships %}
+                        <div class="row">
+                            {% for scholarship in scholarships %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="scholarship-card">
+                                        <div class="scholarship-header">
+                                            <h5 class="text-primary">{{ scholarship.name }}</h5>
+                                            <span class="badge bg-success amount-badge">{{ scholarship.amount }}</span>
+                                            <span class="badge bg-info level-badge">{{ scholarship.education_level }}</span>
+                                        </div>
+                                        <div class="scholarship-body">
+                                            <p class="text-muted">{{ scholarship.description|truncatewords:25 }}</p>
+                                            <div class="scholarship-details">
+                                                <div class="detail-item">
+                                                    <i class="fas fa-university me-2 text-info"></i>
+                                                    <span>{{ scholarship.provider }}</span>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <i class="fas fa-calendar me-2 text-warning">
+                                                        {% if scholarship.deadline > today %}
+                                                            <span class="text-success">Deadline: {{ scholarship.deadline|date:"M d, Y" }}</span>
+                                                        {% else %}
+                                                            <span class="text-danger">Expired: {{ scholarship.deadline|date:"M d, Y" }}</span>
+                                                        {% endif %}
+                                                    </i>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <i class="fas fa-map-marker-alt me-2 text-danger"></i>
+                                                    <span>{{ scholarship.location }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="eligibility-section">
+                                                <h6 class="text-info">Eligibility:</h6>
+                                                <ul class="text-muted small">
+                                                    {% for criteria in scholarship.eligibility_criteria %}
+                                                        <li>{{ criteria }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                            <div class="scholarship-actions">
+                                                <a href="{{ scholarship.website }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-external-link-alt me-1"></i> Apply Now
+                                                </a>
+                                                <button class="btn btn-outline-success btn-sm save-scholarship" data-id="{{ scholarship.id }}">
+                                                    <i class="fas fa-bookmark me-1"></i> Save
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No scholarships found</h5>
+                            <p class="text-muted">Try adjusting your search criteria or check back later for new opportunities.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #2d3748 100%);
+        color: #e2e8f0;
+    }
+    
+    .career-card {
+        background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        color: #e2e8f0;
+        transition: all 0.3s ease;
+    }
+    
+    .career-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    
+    .scholarship-card {
+        background: linear-gradient(135deg, #4a5568 0%, #718096 100%);
+        border-radius: 15px;
+        padding: 20px;
+        border-left: 5px solid;
+        border-image: linear-gradient(135deg, #00b09b 0%, #96c93d 100%) 1;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .scholarship-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        border-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) 1;
+    }
+    
+    .scholarship-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+    }
+    
+    .amount-badge {
+        font-size: 0.9rem;
+        font-weight: bold;
+        padding: 6px 12px;
+        border-radius: 15px;
+        box-shadow: 0 3px 10px rgba(0, 176, 155, 0.3);
+    }
+    
+    .level-badge {
+        font-size: 0.8rem;
+        padding: 4px 8px;
+        border-radius: 10px;
+        margin-left: 5px;
+    }
+    
+    .scholarship-details {
+        margin: 15px 0;
+    }
+    
+    .detail-item {
+        display: flex;
+        align-items: center;
+        margin: 8px 0;
+        font-size: 0.9rem;
+    }
+    
+    .eligibility-section {
+        margin: 15px 0;
+        padding: 10px;
+        background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+        border-radius: 10px;
+    }
+    
+    .scholarship-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    
+    .btn-outline-primary {
+        background: linear-gradient(135deg, #4a5568 0%, #718096 100%);
+        color: #e2e8f0;
+        border-color: #718096;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-outline-primary:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: #764ba2;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-outline-success {
+        background: linear-gradient(135deg, #4a5568 0%, #718096 100%);
+        color: #e2e8f0;
+        border-color: #718096;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-outline-success:hover {
+        background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
+        color: white;
+        border-color: #00b09b;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 176, 155, 0.4);
+    }
+    
+    .form-select {
+        background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+        color: #e2e8f0;
+        border-color: #4a5568;
+    }
+    
+    .form-select:focus {
+        background: linear-gradient(135deg, #4a5568 0%, #718096 100%);
+        color: #e2e8f0;
+        border-color: #667eea;
+        box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+    }
+    
+    .form-label {
+        color: #e2e8f0;
+        font-weight: 600;
+    }
+    
+    h2, h4, h5, h6 {
+        color: #e2e8f0 !important;
+    }
+    
+    .text-primary {
+        color: #667eea !important;
+    }
+    
+    .text-success {
+        color: #00b09b !important;
+    }
+    
+    .text-info {
+        color: #4facfe !important;
+    }
+    
+    .text-warning {
+        color: #feca57 !important;
+    }
+    
+    .text-danger {
+        color: #ff6b6b !important;
+    }
+    
+    .text-muted {
+        color: #a0aec0 !important;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Save scholarship functionality
+    document.querySelectorAll('.save-scholarship').forEach(button => {
+        button.addEventListener('click', function() {
+            const scholarshipId = this.dataset.id;
+            
+            if (this.classList.contains('saved')) {
+                this.classList.remove('saved');
+                this.innerHTML = '<i class="fas fa-bookmark me-1"></i> Save';
+                this.classList.remove('btn-success');
+                this.classList.add('btn-outline-success');
+            } else {
+                this.classList.add('saved');
+                this.innerHTML = '<i class="fas fa-check me-1"></i> Saved';
+                this.classList.remove('btn-outline-success');
+                this.classList.add('btn-success');
+            }
+        });
+    });
+    
+    // Animate scholarship cards on scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.scholarship-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'all 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+
+{% endblock %}

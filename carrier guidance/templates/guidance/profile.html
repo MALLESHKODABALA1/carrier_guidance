@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - Career Guidance System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-user"></i> My Profile</h2>
+            <p class="text-muted">Manage your career preferences and view your saved results</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Profile Form -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-user-edit"></i> Edit Your Preferences</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Education Level -->
+                        <div class="mb-4">
+                            <h6><i class="fas fa-graduation-cap"></i> Education Level</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.education_level }}
+                                    {% if form.education_level.errors %}
+                                        <div class="text-danger">
+                                            {{ form.education_level.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Interests/Likes -->
+                        <div class="mb-4">
+                            <h6><i class="fas fa-heart"></i> Your Interests</h6>
+                            <div class="row">
+                                <div class="col-12">
+                                    {% for choice in form.likes %}
+                                        <div class="form-check form-check-inline mb-2">
+                                            {{ choice.tag }}
+                                            <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                {{ choice.choice_label }}
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                    {% if form.likes.errors %}
+                                        <div class="text-danger">
+                                            {{ form.likes.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subjects -->
+                        <div class="mb-4">
+                            <h6><i class="fas fa-book"></i> Subjects of Interest</h6>
+                            <div class="row">
+                                <div class="col-12">
+                                    {% for choice in form.subjects %}
+                                        <div class="form-check form-check-inline mb-2">
+                                            {{ choice.tag }}
+                                            <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                {{ choice.choice_label }}
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                    {% if form.subjects.errors %}
+                                        <div class="text-danger">
+                                            {{ form.subjects.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Skills -->
+                        <div class="mb-4">
+                            <h6><i class="fas fa-tools"></i> Your Skills</h6>
+                            <div class="row">
+                                <div class="col-12">
+                                    {% for choice in form.skills %}
+                                        <div class="form-check form-check-inline mb-2">
+                                            {{ choice.tag }}
+                                            <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                {{ choice.choice_label }}
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                    {% if form.skills.errors %}
+                                        <div class="text-danger">
+                                            {{ form.skills.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Career Goals -->
+                        <div class="mb-4">
+                            <h6><i class="fas fa-bullseye"></i> Career Goals</h6>
+                            <div class="row">
+                                <div class="col-md-8">
+                                    {{ form.career_goals }}
+                                    {% if form.career_goals.errors %}
+                                        <div class="text-danger">
+                                            {{ form.career_goals.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save"></i> Update Profile
+                                </button>
+                                <a href="{% url 'guidance:results' %}" class="btn btn-outline-secondary btn-lg ms-2">
+                                    <i class="fas fa-chart-line"></i> View Recommendations
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Summary -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-user-circle"></i> Profile Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-user-circle fa-4x text-primary"></i>
+                        <h5 class="mt-2">{{ user.username }}</h5>
+                        <p class="text-muted">{{ user.email }}</p>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="mb-3">
+                        <h6><i class="fas fa-graduation-cap"></i> Education</h6>
+                        <p>{{ profile.get_education_level_display }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6><i class="fas fa-heart"></i> Interests</h6>
+                        <p>{{ profile.likes|length }} selected</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6><i class="fas fa-book"></i> Subjects</h6>
+                        <p>{{ profile.subjects|length }} selected</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6><i class="fas fa-tools"></i> Skills</h6>
+                        <p>{{ profile.skills|length }} selected</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6><i class="fas fa-bookmark"></i> Saved Careers</h6>
+                        <p>{{ saved_count }} careers saved</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <a href="{% url 'guidance:saved_results' %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-bookmark"></i> View Saved Results
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'guidance:results' %}" class="btn btn-primary">
+                            <i class="fas fa-chart-line"></i> Get Recommendations
+                        </a>
+                        <a href="{% url 'guidance:search' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-search"></i> Browse Careers
+                        </a>
+                        <a href="{% url 'guidance:saved_results' %}" class="btn btn-outline-success">
+                            <i class="fas fa-bookmark"></i> Saved Results
+                        </a>
+                        <a href="{% url 'logout' %}" class="btn btn-outline-danger">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-check-inline {
+        margin-right: 1rem;
+    }
+    
+    .form-check-input:checked {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+    
+    .card-header {
+        background-color: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+    }
+</style>
+{% endblock %}

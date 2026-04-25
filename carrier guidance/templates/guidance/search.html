@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Careers - Career Guidance System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-search"></i> Search Careers</h2>
+            <p class="text-muted">Explore different career options and find what interests you</p>
+        </div>
+    </div>
+    
+    <!-- Search Form -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-filter"></i> Search & Filter</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" id="searchForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.query.id_for_label }}" class="form-label">Search Careers</label>
+                                {{ form.query }}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.education_filter.id_for_label }}" class="form-label">Education Level</label>
+                                {{ form.education_filter }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Filter by Skills</label>
+                                <div class="row">
+                                    {% for choice in form.skills_filter %}
+                                        <div class="col-md-3 col-sm-6 mb-2">
+                                            <div class="form-check">
+                                                {{ choice.tag }}
+                                                <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                    {{ choice.choice_label }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                                <a href="{% url 'guidance:search' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times"></i> Clear Filters
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Results -->
+    <div class="row">
+        <div class="col-12">
+            {% if query or skills_filter %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    Found {{ page_obj.paginator.count }} careers 
+                    {% if query %}matching "{{ query }}"{% endif %}
+                    {% if skills_filter %}with selected skills{% endif %}
+                </div>
+            {% endif %}
+            
+            {% if page_obj %}
+                <div class="row">
+                    {% for career in page_obj %}
+                        <div class="col-md-4 mb-4">
+                            <div class="card career-card h-100">
+                                <div class="card-header">
+                                    <h6 class="mb-0">{{ career.name }}</h6>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text">{{ career.description|truncatewords:20 }}</p>
+                                    
+                                    <!-- Skills Preview -->
+                                    <div class="mb-2">
+                                        <small class="text-muted">Skills:</small>
+                                        <div>
+                                            {% for skill in career.skills|slice:":3" %}
+                                                <span class="skill-tag">{{ skill|title }}</span>
+                                            {% endfor %}
+                                            {% if career.skills|length > 3 %}
+                                                <span class="text-muted">+{{ career.skills|length|add:"-3" }} more</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Subjects Preview -->
+                                    <div class="mb-2">
+                                        <small class="text-muted">Subjects:</small>
+                                        <div>
+                                            {% for subject in career.subjects|slice:":2" %}
+                                                <span class="skill-tag">{{ subject|title }}</span>
+                                            {% endfor %}
+                                            {% if career.subjects|length > 2 %}
+                                                <span class="text-muted">+{{ career.subjects|length|add:"-2" }} more</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <div class="btn-group w-100" role="group">
+                                        <a href="{% url 'guidance:career_detail' career.id %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-info-circle"></i> Details
+                                        </a>
+                                        {% if user.is_authenticated %}
+                                            <form action="{% url 'guidance:save_result' career.id %}" method="post" style="display: inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline-success btn-sm">
+                                                    <i class="fas fa-bookmark"></i> Save
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                    <nav aria-label="Career search pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&query={{ query }}{% endif %}{% for skill in skills_filter %}&skills_filter={{ skill }}{% endfor %}">
+                                        <i class="fas fa-chevron-left"></i> Previous
+                                    </a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}{% if query %}&query={{ query }}{% endif %}{% for skill in skills_filter %}&skills_filter={{ skill }}{% endfor %}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&query={{ query }}{% endif %}{% for skill in skills_filter %}&skills_filter={{ skill }}{% endfor %}">
+                                        Next <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+                
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h4>No careers found</h4>
+                    <p class="text-muted">Try adjusting your search criteria or browse all careers.</p>
+                    <a href="{% url 'guidance:search' %}" class="btn btn-primary">
+                        <i class="fas fa-redo"></i> Clear Search
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .skill-tag {
+        background-color: #e9ecef;
+        padding: 2px 8px;
+        margin: 1px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        display: inline-block;
+    }
+    
+    .career-card {
+        transition: transform 0.2s ease;
+    }
+    
+    .career-card:hover {
+        transform: translateY(-3px);
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-submit form when checkboxes change
+    const checkboxes = document.querySelectorAll('input[name="skills_filter"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            document.getElementById('searchForm').submit();
+        });
+    });
+    
+    // Auto-complete for search
+    const searchInput = document.querySelector('input[name="query"]');
+    if (searchInput) {
+        let timeout;
+        searchInput.addEventListener('input', function() {
+            clearTimeout(timeout);
+            const query = this.value.trim();
+            
+            if (query.length > 2) {
+                timeout = setTimeout(function() {
+                    fetch(`/api/suggestions/?q=${encodeURIComponent(query)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            // You can implement autocomplete dropdown here
+                            console.log('Suggestions:', data.suggestions);
+                        });
+                }, 300);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
